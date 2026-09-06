@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { validateAsync } from '../lib/validatorClient.js';
 import { checkHIBP } from '../lib/hibp.js';
 
@@ -8,6 +8,9 @@ export function useLiveValidation(password, { localDelay = 120, hibpDelay = 600 
   const [result, setResult] = useState(null);
   const [phase, setPhase] = useState('idle'); // idle | checking | done
   const runRef = useRef(0);
+  // Bumped by retry() to re-run the full pipeline for an unchanged password.
+  const [runKey, setRunKey] = useState(0);
+  const retry = useCallback(() => setRunKey(k => k + 1), []);
 
   useEffect(() => {
     if (!password) {
@@ -36,7 +39,7 @@ export function useLiveValidation(password, { localDelay = 120, hibpDelay = 600 
     }, hibpDelay);
 
     return () => { clearTimeout(localTimer); clearTimeout(hibpTimer); };
-  }, [password, localDelay, hibpDelay]);
+  }, [password, localDelay, hibpDelay, runKey]);
 
   // Gate exposed state by `password` so an empty field reads as a clean idle
   // state without writing state inside the effect.
@@ -44,5 +47,6 @@ export function useLiveValidation(password, { localDelay = 120, hibpDelay = 600 
     result: password ? result : null,
     phase: password ? phase : 'idle',
     isEmpty: !password,
+    retry,
   };
 }

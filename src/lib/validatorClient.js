@@ -23,3 +23,9 @@ export function validateAsync(password, hibpResult) {
     getWorker().postMessage({ id, password, hibpResult });
   });
 }
+
+// Create the worker (and start downloading zxcvbn) ahead of the first
+// keystroke, e.g. on input focus or browser idle.
+export function warmValidator() {
+  getWorker();
+}

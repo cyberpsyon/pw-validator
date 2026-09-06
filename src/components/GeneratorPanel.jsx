@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { generatePassword, generatePassphrase } from '../lib/generator.js';
 import { MIN_LENGTH, MAX_LENGTH } from '../lib/validator-core.js';
 
@@ -15,6 +15,17 @@ const PP_TOGGLES = [
   { key: 'useDigits',  label: 'Append digits' },
   { key: 'useSpecial', label: 'Append symbol' },
 ];
+
+// Generated secrets shouldn't linger on the clipboard.
+const CLIPBOARD_CLEAR_SECONDS = 30;
+
+function clearClipboard() {
+  const wipe = () => navigator.clipboard.writeText('');
+  // writeText rejects when the document isn't focused; retry once on focus.
+  return wipe().catch(() => {
+    window.addEventListener('focus', () => { wipe().catch(() => {}); }, { once: true });
+  });
+}
 
 const SEPARATORS = [
   { value: '-', label: 'Hyphen (-)' },
@@ -41,7 +52,16 @@ export function GeneratorPanel({ onUse }) {
   });
 
   const [output, setOutput] = useState('');
-  const [copied, setCopied] = useState(false);
+  // Seconds left until the clipboard is wiped; null when nothing is pending.
+  const [countdown, setCountdown] = useState(null);
+  const intervalRef = useRef(null);
+
+  function cancelClear() {
+    clearInterval(intervalRef.current);
+    intervalRef.current = null;
+    setCountdown(null);
+  }
+  useEffect(() => () => clearInterval(intervalRef.current), []);
 
   const noneSelected = mode === 'password' && !Object.values(pwOpts).some(Boolean);
 
@@ -50,7 +70,7 @@ export function GeneratorPanel({ onUse }) {
     if (next === mode) return;
     setMode(next);
     setOutput('');
-    setCopied(false);
+    cancelClear();
   }
 
   function regenerate() {
@@ -58,21 +78,33 @@ export function GeneratorPanel({ onUse }) {
       ? generatePassword({ length, ...pwOpts })
       : generatePassphrase({ wordCount, separator, ...ppOpts });
     setOutput(value ?? '');
-    setCopied(false);
+    cancelClear();
   }
 
   async function copy() {
     if (!output) return;
     try {
       await navigator.clipboard.writeText(output);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch { /* clipboard unavailable */ }
+    } catch { return; /* clipboard unavailable */ }
+    cancelClear();
+    setCountdown(CLIPBOARD_CLEAR_SECONDS);
+    intervalRef.current = setInterval(() => {
+      setCountdown(prev => {
+        if (prev === null) return null;
+        if (prev <= 1) {
+          clearInterval(intervalRef.current);
+          intervalRef.current = null;
+          clearClipboard();
+          return null;
+        }
+        return prev - 1;
+      });
+    }, 1000);
   }
 
   return (
     <section className="generator-panel">
-      <h3 className="section-heading">Generate a strong password</h3>
+      <h2 className="section-heading">Generate a strong password</h2>
 
       <div className="gen-mode" role="tablist" aria-label="Generator mode">
         <button
@@ -163,7 +195,7 @@ export function GeneratorPanel({ onUse }) {
         {output && (
           <>
             <button type="button" className="copy-btn" onClick={copy}>
-              {copied ? 'copied' : 'copy'}
+              {countdown === null ? 'copy' : `copied · clears in ${countdown}s`}
             </button>
             {onUse && (
               <button type="button" className="copy-btn" onClick={() => onUse(output)}>

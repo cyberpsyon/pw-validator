@@ -53,4 +53,15 @@ describe('useLiveValidation', () => {
     // stale 'old' HIBP must not set phase to done for the 'new' run incorrectly
     expect(result.current.result?.pw).toBe('new');
   });
+
+  it('retry() re-runs the breach check for the same password', async () => {
+    const { result } = renderHook(() => useLiveValidation('abc', { localDelay: 0, hibpDelay: 0 }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(checkHIBP).toHaveBeenCalledTimes(1);
+    expect(result.current.phase).toBe('done');
+    await act(async () => { result.current.retry(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(checkHIBP).toHaveBeenCalledTimes(2);
+    expect(result.current.phase).toBe('done');
+  });
 });

@@ -25,6 +25,13 @@ export function ScoreDisplay({ result, phase }) {
   const lengthVal = `${result.length} chars`;
   const lengthT   = lengthTier(result.length);
 
+  let breachAnnouncement = null;
+  if (phase === 'done' && !result.hibpPending) {
+    if (result.hibpUnavailable) breachAnnouncement = 'Breach check complete: database unavailable.';
+    else if (result.hibpCount > 0) breachAnnouncement = `Breach check complete: found ${result.hibpCount.toLocaleString()} times.`;
+    else breachAnnouncement = 'Breach check complete: not found.';
+  }
+
   const metrics = [
     { label: 'Crack time',   value: crackVal,  tier: crackT },
     { label: 'Breach check', value: breachVal, tier: breachT },
@@ -51,6 +58,7 @@ export function ScoreDisplay({ result, phase }) {
       <span className="sr-only" aria-live="polite">
         Score {result.score} of {result.maxScore}, rating {result.rating}
       </span>
+      <span className="sr-only" aria-live="polite">{breachAnnouncement}</span>
     </section>
   );
 }

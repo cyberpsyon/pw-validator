@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { warmValidator } from '../lib/validatorClient.js';
 
 export function PasswordInput({ value, onChange }) {
   const [reveal, setReveal] = useState(false);
@@ -17,9 +18,25 @@ export function PasswordInput({ value, onChange }) {
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck="false"
+          data-1p-ignore=""
+          data-lpignore="true"
+          data-bwignore=""
+          data-form-type="other"
           placeholder="Enter a password to analyze"
+          onFocus={warmValidator}
           onChange={e => onChange(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Escape') onChange(''); }}
         />
+        {value && (
+          <button
+            type="button"
+            className="clear-btn"
+            aria-label="Clear password"
+            onClick={() => onChange('')}
+          >
+            ×
+          </button>
+        )}
         <button
           type="button"
           className="reveal-btn"

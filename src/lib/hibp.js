@@ -6,14 +6,22 @@ async function sha1(str) {
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
-export async function checkHIBP(password) {
+// k-anonymity range query: only the first 5 hex chars of the SHA-1 leave the
+// browser. Hardened: no referrer, no caching, no credentials, hard timeout.
+export async function checkHIBP(password, { timeoutMs = 8000 } = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const hash   = await sha1(password);
     const prefix = hash.slice(0, 5);
     const suffix = hash.slice(5);
 
     const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
-      headers: { 'Add-Padding': 'true' }
+      headers: { 'Add-Padding': 'true' },
+      referrerPolicy: 'no-referrer',
+      cache: 'no-store',
+      credentials: 'omit',
+      signal: ctrl.signal,
     });
 
     if (!res.ok) return { count: null, error: true };
@@ -28,5 +36,7 @@ export async function checkHIBP(password) {
 
   } catch {
     return { count: null, error: true };
+  } finally {
+    clearTimeout(timer);
   }
 }

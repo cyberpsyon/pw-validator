@@ -36,6 +36,7 @@ export function ScoringExplainer() {
 
   return (
     <section className="scoring-explainer">
+      <h2 className="disclosure-heading">
       <button
         type="button"
         className="disclosure"
@@ -45,6 +46,7 @@ export function ScoringExplainer() {
         <span className="disclosure-mark">{open ? '−' : '+'}</span>
         How scoring works
       </button>
+      </h2>
 
       {open && (
         <div className="explainer-body">
@@ -55,7 +57,7 @@ export function ScoringExplainer() {
             substitute for genuine unpredictability.
           </p>
 
-          <h4>Point breakdown</h4>
+          <h3>Point breakdown</h3>
           <table className="explainer-table">
             <thead><tr><th>Category</th><th>Points</th></tr></thead>
             <tbody>
@@ -65,7 +67,7 @@ export function ScoringExplainer() {
             </tbody>
           </table>
 
-          <h4>Breach database checks</h4>
+          <h3>Breach database checks</h3>
           <p>
             Your password is checked against{' '}
             <a href="https://haveibeenpwned.com" target="_blank" rel="noreferrer">Have I Been Pwned</a>,
@@ -83,7 +85,7 @@ export function ScoringExplainer() {
             definitive check.
           </p>
 
-          <h4>Crack-time resistance</h4>
+          <h3>Crack-time resistance</h3>
           <p>
             This category uses{' '}
             <a href="https://dropbox.tech/security/zxcvbn-realistic-password-strength-estimation" target="_blank" rel="noreferrer">zxcvbn</a>{' '}
@@ -100,7 +102,7 @@ export function ScoringExplainer() {
             </tbody>
           </table>
 
-          <h4>Entropy: what are bits and guesses?</h4>
+          <h3>Entropy: what are bits and guesses?</h3>
           <p>
             Alongside your score, entropy is measured in <strong>bits</strong>. Entropy measures how
             unpredictable your password is, not how complex it looks, but how many attempts an
@@ -126,7 +128,7 @@ export function ScoringExplainer() {
             <span className="emph-green">length beats complexity</span>.
           </p>
 
-          <h4>Final rating</h4>
+          <h3>Final rating</h3>
           <table className="explainer-table">
             <thead><tr><th>Rating</th><th>Score range</th></tr></thead>
             <tbody>

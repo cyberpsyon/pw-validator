@@ -16,6 +16,7 @@ A real-time password strength auditor that scores your password against 850M+ br
 - **Shareable score card** — export a PNG of your results (score only, never the password) to challenge others
 - **Scoring explainer & safety tips** — full transparency on how every point is earned
 - **Dark/light theme** and `prefers-reduced-motion` support
+- **Walk-away protection** — the field clears itself after 2 minutes of inactivity, and a copied generated password is wiped from the clipboard after 30 seconds
 
 ## How to use
 
@@ -41,11 +42,13 @@ A real-time password strength auditor that scores your password against 850M+ br
 
 Crack-time resistance is the single largest factor: from 0 points (cracked in under a second) up to 50 points (100+ years).
 
-## Privacy
+## Privacy & security
 
-- All analysis runs client-side (zxcvbn runs in a Web Worker to keep the UI responsive).
-- The only network request is the k-anonymized HIBP range query — 5 hash characters, with response padding enabled. Your password never leaves the browser.
-- Nothing is stored, logged, or sent anywhere else. If the HIBP API is unreachable, the app says so explicitly rather than silently skipping the check.
+- All analysis runs client-side (zxcvbn runs in a Web Worker to keep the UI responsive). Fonts are self-hosted, so the page makes no third-party requests.
+- The only network request is the k-anonymized HIBP range query — 5 hash characters, sent with no referrer, no cookies, no caching, and response padding enabled. Your password never leaves the browser.
+- Nothing is stored, logged, or sent anywhere else. If the HIBP API is unreachable (or takes longer than 8 seconds), the app says so explicitly and offers a retry rather than silently skipping the check.
+- The site ships a strict Content Security Policy (scripts and workers from its own origin only, connections only to the HIBP API), HSTS, and `frame-ancestors 'none'` so it can't be embedded in another page. See `public/_headers`.
+- The password field opts out of password-manager autofill, clears after 2 minutes of inactivity, and a generated password copied to the clipboard is overwritten after 30 seconds.
 
 ## Development
 
@@ -56,6 +59,8 @@ npm test           # Vitest
 npm run lint       # ESLint
 npm run build      # production build to dist/
 npm run deploy     # build + deploy to Cloudflare Pages
+npm run a11y       # axe + CSP + screenshot check against `npm run preview`
+npm run og         # regenerate public/og.png
 ```
 
 ## Tech stack

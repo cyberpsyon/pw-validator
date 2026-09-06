@@ -46,6 +46,7 @@ export function SafetyTips() {
 
   return (
     <section className="safety-tips">
+      <h2 className="disclosure-heading">
       <button
         type="button"
         className="disclosure"
@@ -55,6 +56,7 @@ export function SafetyTips() {
         <span className="disclosure-mark">{open ? '−' : '+'}</span>
         Safety tips
       </button>
+      </h2>
 
       {open && (
         <div className="tips-list">
