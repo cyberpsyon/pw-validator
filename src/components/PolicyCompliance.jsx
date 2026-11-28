@@ -4,7 +4,7 @@ function Cell({ passed, label, na }) {
   if (na) {
     return (
       <div className="policy-cell">
-        <span className="badge badge-na">[N/A]</span>
+        <span className="badge badge-na">N/A</span>
         <div className="policy-sub">{label}</div>
       </div>
     );
@@ -12,7 +12,7 @@ function Cell({ passed, label, na }) {
   return (
     <div className="policy-cell">
       <span className={`badge ${passed ? 'badge-pass' : 'badge-fail'}`}>
-        {passed ? '[PASS]' : '[FAIL]'}
+        {passed ? 'Pass' : 'Fail'}
       </span>
       <div className="policy-sub">{label}</div>
     </div>
@@ -69,7 +69,7 @@ export function PolicyCompliance({ result }) {
   ];
 
   return (
-    <section className="policy-compliance panel">
+    <section className="policy-compliance card" data-spotlight>
       <div className="panel-head">
         <span className="panel-title">Policy compliance</span>
       </div>
@@ -90,7 +90,7 @@ export function PolicyCompliance({ result }) {
         ))}
       </div>
 
-      <div className={`panel-foot tier-${summaryTier}`}>{summary}</div>
+      <div className={`policy-summary tier-${summaryTier}`}>{summary}</div>
     </section>
   );
 }

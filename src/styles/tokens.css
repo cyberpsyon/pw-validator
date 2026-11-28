@@ -1,0 +1,91 @@
+/* Password Validator design system: "Blueprint Glass", shared with
+   cyberpsyon.com and CertRx (Design System v2, 2026-11-28). Dark only.
+
+   Fonts: self-hosted latin subsets (SIL Open Font License, see
+   public/fonts/LICENSE.txt), so no learner request reaches a font CDN and
+   the CSP stays at font-src 'self'.
+   Mona Sans    = display (expanded widths) and all reading and UI text.
+   Martian Mono = micro-labels, indices and metadata only, never buttons. */
+
+@font-face {
+  font-family: "Mona Sans";
+  font-style: normal;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("/fonts/mona-sans-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Martian Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-display: swap;
+  src: url("/fonts/martian-mono-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #070c14;
+  --surface: #0d1421;
+  --surface-raised: #111827;
+  --panel: rgba(16, 24, 38, 0.72);
+  --border: rgba(226, 232, 240, 0.09);
+  --border-strong: rgba(226, 232, 240, 0.16);
+  --hairline: #4a5568; /* decorative separators only, never text */
+
+  /* text */
+  --text: #e2e8f0;
+  --text-muted: #8892a4;
+  --text-dim: #7d889b; /* 5.5:1 on --bg */
+
+  /* meaning */
+  --accent: #25c2a0; /* CyberPsyon brand green: primary actions, progress, Review next */
+  --accent-hi: #4fddbf;
+  --accent-lo: #1a8870;
+  --accent-hover: #29d5b0;
+  --glow: rgba(37, 194, 160, 0.14);
+  --ai: #f5a623; /* amber: reserved for the Dynamic Remediation moment */
+  --ai-hover: #ffb733;
+  --ai-label: rgba(245, 166, 35, 0.85);
+  --correct: #34d399;
+  --wrong: #f87171;
+  --info: #60a5fa;
+  --break-tone: #5eb0ef; /* focus timer break phase; amber stays reserved */
+  --on-accent: #04140f;
+  --on-ai: #241a02;
+  --header-bg: rgba(7, 12, 20, 0.72);
+
+  /* type */
+  --font-body: "Mona Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Mona Sans", system-ui, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* shape and motion */
+  --radius: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --space: 16px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  /* Password Validator semantic names (components and SafetyTips copy use
+     these). Rating colours: green strong, yellow middling, red weak. */
+  --mint: var(--accent);
+  --mint-dim: rgba(37, 194, 160, 0.1);
+  --green: #25c2a0;
+  --red: #ff5577;
+  --orange: #ff8a3d;
+  --yellow: #ffb020;
+  --teal: #60a5fa;
+  --text-faint: rgba(226, 232, 240, 0.16);
+  --font-mono-alias: var(--font-mono);
+
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2325c2a0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E");
+  --arrow-amber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23f5a623' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E");
+}

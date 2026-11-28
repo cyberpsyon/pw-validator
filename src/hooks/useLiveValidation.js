@@ -7,6 +7,8 @@ import { checkHIBP } from '../lib/hibp.js';
 export function useLiveValidation(password, { localDelay = 120, hibpDelay = 600 } = {}) {
   const [result, setResult] = useState(null);
   const [phase, setPhase] = useState('idle'); // idle | checking | done
+  // { prefix, rangeSize } from the last breach check, for the BreachScan view.
+  const [hibpMeta, setHibpMeta] = useState(null);
   const runRef = useRef(0);
   // Bumped by retry() to re-run the full pipeline for an unchanged password.
   const [runKey, setRunKey] = useState(0);
@@ -26,6 +28,7 @@ export function useLiveValidation(password, { localDelay = 120, hibpDelay = 600 
       const partial = await validateAsync(password, { pending: true });
       if (runId !== runRef.current) return;
       setResult(partial);
+      setHibpMeta(null);
       setPhase('checking');
     }, localDelay);
 
@@ -35,6 +38,7 @@ export function useLiveValidation(password, { localDelay = 120, hibpDelay = 600 
       const full = await validateAsync(password, hibp);
       if (runId !== runRef.current) return;
       setResult(full);
+      setHibpMeta(hibp && hibp.prefix ? { prefix: hibp.prefix, rangeSize: hibp.rangeSize ?? null } : null);
       setPhase('done');
     }, hibpDelay);
 
@@ -46,6 +50,7 @@ export function useLiveValidation(password, { localDelay = 120, hibpDelay = 600 
   return {
     result: password ? result : null,
     phase: password ? phase : 'idle',
+    hibpMeta: password ? hibpMeta : null,
     isEmpty: !password,
     retry,
   };

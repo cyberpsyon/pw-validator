@@ -1,0 +1,149 @@
+/* Learn: scoring explainer and safety tips. */
+
+.learn { display: flex; flex-direction: column; gap: 18px; }
+.learn > .eyebrow { margin-bottom: 0; }
+.scoring-explainer.card, .safety-tips.card { padding: 6px 22px; }
+.disclosure-heading { margin: 0; font-size: inherit; font-weight: inherit; }
+.disclosure {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 0;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 112%;
+  font-size: 21px;
+  color: var(--text);
+}
+.disclosure:hover:not(:disabled) { color: var(--accent-hi); }
+.disclosure-mark {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(37, 194, 160, 0.45);
+}
+.disclosure-mark::before,
+.disclosure-mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 1.8px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  transition: transform 0.35s var(--spring);
+}
+.disclosure-mark::after { transform: translate(-50%, -50%) rotate(90deg); }
+[aria-expanded="true"] > .disclosure-mark::after { transform: translate(-50%, -50%) rotate(0deg); }
+
+.explainer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0 24px 44px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-muted);
+  animation: fade-up 0.45s var(--ease-out) both;
+}
+.explainer-body p { margin: 0; }
+.explainer-body h3 { margin: 10px 0 0; font-size: 17px; color: var(--text); }
+.explainer-body strong { color: var(--accent-hi); }
+.explainer-body .emph-green { color: var(--green); font-weight: 700; }
+.explainer-body .emph-red { color: var(--red); font-weight: 700; }
+.explainer-code { font-size: 13px; color: var(--green); background: rgba(37, 194, 160, 0.08); padding: 2px 7px; border-radius: 6px; }
+.explainer-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.explainer-table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.explainer-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--text); }
+.explainer-table .score-pts { font-family: var(--font-mono); color: var(--accent-hi); }
+
+.weight-bar { display: flex; gap: 3px; margin: 4px 0; }
+.wb-seg {
+  flex: var(--w) 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: rgba(37, 194, 160, calc(0.08 + var(--w) * 0.006));
+  border-top: 3px solid var(--accent);
+  animation: bp-grow 0.8s var(--ease-out) both;
+  transform-origin: 0 50%;
+}
+.wb-seg b { font-family: var(--font-display); font-stretch: 118%; font-size: 18px; color: var(--text); }
+.wb-seg em {
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wb-breach { border-top-color: var(--teal); }
+.wb-crack { border-top-color: var(--accent-hi); }
+@media (max-width: 640px) {
+  .weight-bar { flex-wrap: wrap; }
+  .wb-seg { flex: 1 1 30%; }
+}
+
+.tips-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  padding: 4px 0 22px;
+}
+.tip.card { padding: 0; border-radius: 16px; animation: fade-up 0.45s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.tip-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.tip-toggle:hover:not(:disabled) { color: var(--accent-hi); }
+.tip-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  color: var(--accent);
+  border: 1px solid rgba(37, 194, 160, 0.35);
+  background: rgba(37, 194, 160, 0.07);
+}
+.tip-title { flex: 1; }
+.tip .disclosure-mark { width: 26px; height: 26px; }
+.tip-body { margin: 0; padding: 0 16px 16px 60px; font-size: 14px; line-height: 1.65; color: var(--text-muted); animation: fade-up 0.4s var(--ease-out) both; }
+.tip-body a { color: var(--accent); }
+.tip.is-open { border-color: rgba(37, 194, 160, 0.4); }

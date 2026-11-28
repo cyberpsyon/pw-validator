@@ -1,0 +1,87 @@
+/* Generator ("Forge"): segmented mode, ranges, switches, decrypt output,
+   clipboard countdown ring. */
+
+.generator-panel.card { display: flex; flex-direction: column; gap: 20px; padding: 28px; }
+.gen-head .eyebrow { margin-bottom: 10px; }
+.section-heading {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-stretch: 114%;
+  font-size: clamp(24px, 3.4vw, 34px);
+  line-height: 1.1;
+}
+.section-note { margin: 0; color: var(--text-muted); font-size: 14.5px; max-width: 64ch; }
+.gen-mode { align-self: flex-start; }
+.gen-controls { display: flex; flex-direction: column; gap: 16px; }
+.gen-length, .gen-sep { display: flex; align-items: center; gap: 14px; }
+.gen-length-lbl { min-width: 76px; font-size: 13.5px; color: var(--text-muted); }
+.gen-length input[type="range"] { flex: 1; min-height: 40px; cursor: pointer; }
+.gen-length-val {
+  min-width: 3ch;
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: 22px;
+  color: var(--accent-hi);
+}
+.gen-sep select { flex: 0 1 260px; }
+.gen-toggles { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+
+.switch { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch-track {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(226, 232, 240, 0.12);
+  transition: background 0.3s;
+}
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  transition: transform 0.4s var(--spring), background 0.3s, box-shadow 0.3s;
+}
+.switch input:checked + .switch-track { background: rgba(37, 194, 160, 0.45); }
+.switch input:checked + .switch-track .switch-knob { transform: translateX(16px); background: var(--accent-hi); box-shadow: 0 0 10px var(--accent); }
+.switch input:focus-visible + .switch-track { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.gen-output {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(37, 194, 160, 0.45);
+  background: rgba(7, 12, 20, 0.85);
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.5), 0 0 40px -20px rgba(37, 194, 160, 0.8);
+  overflow-x: auto;
+}
+.gen-value, .gen-scramble {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  word-break: break-all;
+  color: var(--accent-hi);
+  text-shadow: 0 0 14px rgba(37, 194, 160, 0.45);
+}
+.gen-output.is-scrambling .gen-value { visibility: hidden; }
+.gen-scramble { position: absolute; inset: 18px 20px; color: #e2fff8; }
+.gen-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+.copy-btn.is-counting { padding-left: 14px; }
+.cd-ring {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent-hi) calc(var(--left, 1) * 360deg), rgba(226, 232, 240, 0.12) 0);
+  -webkit-mask: radial-gradient(circle, transparent 5px, #000 6px);
+  mask: radial-gradient(circle, transparent 5px, #000 6px);
+  transition: background 1s linear;
+}

@@ -1,0 +1,231 @@
+/* Shell: glass header with the lock tile, page column, hero, footer. */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px max(16px, calc((100vw - 1180px) / 2));
+  border-bottom: 1px solid var(--border);
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Scroll progress hairline (--scroll from fx.js). */
+.app-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 1px;
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll, 0));
+  background: linear-gradient(90deg, transparent, var(--accent) 40%, var(--accent-hi));
+  box-shadow: 0 0 12px rgba(37, 194, 160, 0.7);
+  pointer-events: none;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 12px;
+}
+
+.brand-tile {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--on-accent);
+  background: linear-gradient(135deg, var(--accent-hi), var(--accent) 55%, var(--accent-lo));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px -6px rgba(37, 194, 160, 0.8);
+  transition: transform 0.45s var(--spring), box-shadow 0.3s;
+}
+
+.brand-word {
+  font-family: "Mona Sans", system-ui, sans-serif;
+  font-weight: 750;
+  font-stretch: 118%;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.brand:hover .brand-tile {
+  transform: rotate(-8deg) scale(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 5px rgba(37, 194, 160, 0.14), 0 8px 22px -6px rgba(37, 194, 160, 0.9);
+}
+.brand:hover .brand-word {
+  color: var(--accent-hi);
+}
+/* The tile's own touch: the shackle lifts and clicks shut on hover. */
+.brand:hover .brand-tile .lm-shackle {
+  animation: shackle-click 0.7s var(--spring);
+}
+@keyframes shackle-click {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-3px) rotate(-14deg); }
+  70% { transform: translateY(0.6px); }
+  100% { transform: translateY(0); }
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-stretch: 87.5%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-decoration: none;
+  padding: 6px 4px;
+}
+.brand-sub:hover { color: var(--accent); text-decoration: none; }
+.gh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(16, 24, 38, 0.6);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s, box-shadow 0.3s;
+}
+.gh-pill:hover {
+  color: #fff;
+  text-decoration: none;
+  border-color: rgba(37, 194, 160, 0.55);
+  box-shadow: 0 0 0 4px rgba(37, 194, 160, 0.08);
+}
+@media (max-width: 560px) {
+  .brand-sub { display: none; }
+  .gh-pill span { display: none; }
+  .gh-pill { padding: 0 11px; }
+  .brand-word { font-size: 17px; }
+}
+
+/* ---------- page ---------- */
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 44px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.hero { max-width: 860px; }
+.app-title {
+  font-size: clamp(40px, 7vw, 88px);
+  margin: 0 0 20px;
+  line-height: 1;
+}
+.app-title .kw.hl > span {
+  background: linear-gradient(100deg, #e2fff8 0%, var(--accent-hi) 45%, var(--accent) 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.app-title .kw.hl { position: relative; }
+.app-title .kw.hl::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.08em;
+  height: 0.07em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-hi), transparent);
+  background-size: 200% 100%;
+  box-shadow: 0 0 14px rgba(37, 194, 160, 0.7);
+  animation: hl-scan 3.4s ease-in-out 1.2s infinite;
+}
+@keyframes hl-scan {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+.app-tagline {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  max-width: 64ch;
+  margin: 0 0 22px;
+}
+
+/* ---------- fixed WebGL backdrop ---------- */
+.hardening-field {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease);
+}
+.hardening-field.is-ready { opacity: 0.6; }
+
+/* ---------- footer ---------- */
+.app-footer {
+  position: relative;
+  border-top: 1px solid var(--border);
+  padding: 40px 20px 30px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  overflow: hidden;
+}
+.footer-wordmark {
+  display: block;
+  margin: 0 auto 18px;
+  font-family: "Mona Sans", system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: clamp(54px, 13vw, 190px);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(226, 232, 240, 0.12);
+  background: linear-gradient(180deg, rgba(37, 194, 160, 0.2), transparent 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  user-select: none;
+}
+.footer-line { margin: 0 auto 8px; max-width: 64ch; }
+.footer-credit { margin: 0; color: var(--text-dim); }
+.app-footer a { color: var(--accent); text-decoration: none; }
+.app-footer a:hover { text-decoration: underline; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+a { color: var(--accent); }
+
+@media (max-width: 560px) {
+  .container { padding: 28px 14px 64px; gap: 30px; }
+  .app-tagline { font-size: 15.5px; }
+}

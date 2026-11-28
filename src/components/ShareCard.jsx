@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import { downloadNodeAsPng } from '../lib/shareImage.js';
+import { Icon } from './ui/Icon.jsx';
+import { LockMark } from './brand/LockMark.jsx';
 
 const SITE_URL = 'password.cyberpsyon.com';
 
@@ -39,7 +41,7 @@ export function ShareCard({ result }) {
   }
 
   const summary =
-    `Password Validator — Security Report (${date})\n` +
+    `Password Validator: Security Report (${date})\n` +
     `Score: ${result.score}/${result.maxScore} · ${result.rating}\n` +
     `Crack time: ${capitalize(result.crackTime)}\n` +
     `${SITE_URL}`;
@@ -54,9 +56,16 @@ export function ShareCard({ result }) {
 
   return (
     <section className="share-card">
+      <div className="panel-head">
+        <span className="panel-title">Share your score</span>
+        <span className="panel-sub">Score and rating only, never the password</span>
+      </div>
       <div className="share-report" ref={cardRef}>
         <div className="share-bar">
-          <span className="share-bar-title">Password Validator // Security Report</span>
+          <span className="share-bar-title">
+            <span className="share-tile"><LockMark size={14} /></span>
+            Password Validator / Security Report
+          </span>
           <span className="share-bar-date">{date}</span>
         </div>
 
@@ -96,10 +105,12 @@ export function ShareCard({ result }) {
       </div>
 
       <div className="share-actions">
-        <button type="button" className="copy-btn" onClick={copy}>
+        <button type="button" className="btn-ghost" onClick={copy}>
+          <Icon name="copy" size={16} />
           {copied ? 'copied' : 'copy summary'}
         </button>
-        <button type="button" className="copy-btn" onClick={() => downloadNodeAsPng(cardRef.current)}>
+        <button type="button" className="btn-ghost" onClick={() => downloadNodeAsPng(cardRef.current)}>
+          <Icon name="download" size={16} />
           download png
         </button>
       </div>

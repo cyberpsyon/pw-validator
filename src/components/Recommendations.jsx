@@ -14,18 +14,18 @@ export function Recommendations({ result }) {
   if (recs.length === 0) return null;
 
   return (
-    <section className="recommendations panel panel-accent">
+    <section className="recommendations card glass-edge" data-spotlight>
       <div className="panel-head">
         <span className="panel-title panel-title-accent">Recommendations</span>
       </div>
-      <div className="rec-list">
+      <ul className="rec-list">
         {recs.map((rec, i) => (
-          <div key={i} className="rec-row">
-            <span className="rec-arrow">→</span>
+          <li key={i} className="rec-row" style={{ '--i': i }}>
+            <span className="rec-arrow" aria-hidden="true" />
             <span className="rec-text">{rec}</span>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { generatePassword, generatePassphrase } from '../lib/generator.js';
 import { MIN_LENGTH, MAX_LENGTH } from '../lib/validator-core.js';
+import { useSegmentThumb } from './ui/useSegmentThumb.js';
+import { useReducedMotion } from '../hooks/useReducedMotion.js';
 
 const PW_TOGGLES = [
   { key: 'useUpper',   label: 'Uppercase' },
@@ -35,8 +37,59 @@ const SEPARATORS = [
   { value: '', label: 'None' },
 ];
 
+const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';
+
+// "Decrypt" reveal: random glyphs settle into the real value left to right.
+// Display only (Math.random is fine here); the value itself comes from the
+// CSPRNG generator and is always the real text in .gen-value underneath.
+function useScramble(value, enabled) {
+  // { of: the value being revealed, text: current frame, done }
+  const [frame, setFrame] = useState(null);
+  useEffect(() => {
+    if (!value || !enabled) return undefined;
+    let raf;
+    const start = performance.now();
+    const dur = 650;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const settled = Math.floor(value.length * t);
+      let out = value.slice(0, settled);
+      for (let i = settled; i < value.length; i++) {
+        out += value[i] === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }
+      setFrame({ of: value, text: out, done: t >= 1 });
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, enabled]);
+  return enabled && frame && frame.of === value && !frame.done ? frame.text : null;
+}
+
+function Switch({ checked, onChange, label }) {
+  return (
+    <label className="switch">
+      <input type="checkbox" checked={checked} onChange={onChange} />
+      <span className="switch-track" aria-hidden="true"><span className="switch-knob" /></span>
+      {label}
+    </label>
+  );
+}
+
+function Range({ label, min, max, value, onChange }) {
+  const fill = ((value - min) / (max - min)) * 100;
+  return (
+    <label className="gen-length">
+      <span className="gen-length-lbl">{label}</span>
+      <input type="range" min={min} max={max} value={value} style={{ '--fill': `${fill}%` }} onChange={onChange} />
+      <span className="gen-length-val">{value}</span>
+    </label>
+  );
+}
+
 export function GeneratorPanel({ onUse }) {
   const [mode, setMode] = useState('password'); // 'password' | 'passphrase'
+  const reduced = useReducedMotion();
 
   // Password-mode settings.
   const [length, setLength] = useState(20);
@@ -55,6 +108,9 @@ export function GeneratorPanel({ onUse }) {
   // Seconds left until the clipboard is wiped; null when nothing is pending.
   const [countdown, setCountdown] = useState(null);
   const intervalRef = useRef(null);
+  const segRef = useRef(null);
+  const thumbLive = useSegmentThumb(segRef, mode);
+  const scrambled = useScramble(output, !reduced);
 
   function cancelClear() {
     clearInterval(intervalRef.current);
@@ -103,102 +159,82 @@ export function GeneratorPanel({ onUse }) {
   }
 
   return (
-    <section className="generator-panel">
-      <h2 className="section-heading">Generate a strong password</h2>
+    <section className="generator-panel card glass-edge" data-spotlight>
+      <div className="gen-head">
+        <p className="eyebrow">02 / Forge</p>
+        <h2 className="section-heading">Generate a strong password</h2>
+        <p className="section-note">
+          Made on this device with a cryptographic random source. Nothing is sent anywhere, so it is safe to
+          audit and then use.
+        </p>
+      </div>
 
-      <div className="gen-mode" role="tablist" aria-label="Generator mode">
-        <button
-          type="button" role="tab" aria-selected={mode === 'password'}
-          className="gen-mode-btn" onClick={() => switchMode('password')}
-        >
-          Password
-        </button>
-        <button
-          type="button" role="tab" aria-selected={mode === 'passphrase'}
-          className="gen-mode-btn" onClick={() => switchMode('passphrase')}
-        >
-          Passphrase
-        </button>
+      <div ref={segRef} className={`seg gen-mode${thumbLive ? ' is-live' : ''}`} role="tablist" aria-label="Generator mode">
+        <span aria-hidden="true" className={`seg-thumb${thumbLive ? ' is-on' : ''}`} />
+        {['password', 'passphrase'].map((m) => (
+          <button
+            key={m}
+            type="button" role="tab" aria-selected={mode === m}
+            data-seg-on={mode === m ? 'true' : 'false'}
+            className={`seg-btn gen-mode-btn${mode === m ? ' is-on' : ''}`}
+            onClick={() => switchMode(m)}
+          >
+            {m === 'password' ? 'Password' : 'Passphrase'}
+          </button>
+        ))}
       </div>
 
       {mode === 'password' ? (
         <div className="gen-controls">
-          <label className="gen-length">
-            <span>Length</span>
-            <input
-              type="range" min={MIN_LENGTH} max={MAX_LENGTH} value={length}
-              onChange={e => setLength(Number(e.target.value))}
-            />
-            <span className="gen-length-val">{length}</span>
-          </label>
-
+          <Range label="Length" min={MIN_LENGTH} max={MAX_LENGTH} value={length} onChange={e => setLength(Number(e.target.value))} />
           <div className="gen-toggles">
             {PW_TOGGLES.map(t => (
-              <label key={t.key} className="gen-toggle">
-                <input
-                  type="checkbox"
-                  checked={pwOpts[t.key]}
-                  onChange={e => setPwOpts(o => ({ ...o, [t.key]: e.target.checked }))}
-                />
-                {t.label}
-              </label>
+              <Switch key={t.key} label={t.label} checked={pwOpts[t.key]}
+                onChange={e => setPwOpts(o => ({ ...o, [t.key]: e.target.checked }))} />
             ))}
           </div>
         </div>
       ) : (
         <div className="gen-controls">
           <p className="section-note">Diceware words from the EFF large wordlist.</p>
-
-          <label className="gen-length">
-            <span>Words</span>
-            <input
-              type="range" min="3" max="8" value={wordCount}
-              onChange={e => setWordCount(Number(e.target.value))}
-            />
-            <span className="gen-length-val">{wordCount}</span>
-          </label>
-
+          <Range label="Words" min={3} max={8} value={wordCount} onChange={e => setWordCount(Number(e.target.value))} />
           <label className="gen-sep">
-            <span>Separator</span>
+            <span className="gen-length-lbl">Separator</span>
             <select value={separator} onChange={e => setSeparator(e.target.value)}>
               {SEPARATORS.map(s => (
                 <option key={s.label} value={s.value}>{s.label}</option>
               ))}
             </select>
           </label>
-
           <div className="gen-toggles">
             {PP_TOGGLES.map(t => (
-              <label key={t.key} className="gen-toggle">
-                <input
-                  type="checkbox"
-                  checked={ppOpts[t.key]}
-                  onChange={e => setPpOpts(o => ({ ...o, [t.key]: e.target.checked }))}
-                />
-                {t.label}
-              </label>
+              <Switch key={t.key} label={t.label} checked={ppOpts[t.key]}
+                onChange={e => setPpOpts(o => ({ ...o, [t.key]: e.target.checked }))} />
             ))}
           </div>
         </div>
       )}
 
       {output && (
-        <div className="gen-output">
+        <div className={`gen-output${scrambled != null ? ' is-scrambling' : ''}`}>
           <code className="gen-value">{output}</code>
+          {scrambled != null && <code className="gen-scramble" aria-hidden="true">{scrambled}</code>}
         </div>
       )}
 
       <div className="gen-actions">
-        <button type="button" className="validate-btn" onClick={regenerate} disabled={noneSelected}>
+        <button type="button" className="btn-primary btn-compact validate-btn" onClick={regenerate} disabled={noneSelected}>
           Generate
         </button>
         {output && (
           <>
-            <button type="button" className="copy-btn" onClick={copy}>
+            <button type="button" className={`btn-ghost copy-btn${countdown !== null ? ' is-counting' : ''}`} onClick={copy}
+              style={countdown !== null ? { '--left': countdown / CLIPBOARD_CLEAR_SECONDS } : undefined}>
+              {countdown !== null && <span className="cd-ring" aria-hidden="true" />}
               {countdown === null ? 'copy' : `copied · clears in ${countdown}s`}
             </button>
             {onUse && (
-              <button type="button" className="copy-btn" onClick={() => onUse(output)}>
+              <button type="button" className="btn-ghost" onClick={() => onUse(output)}>
                 test it
               </button>
             )}

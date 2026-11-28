@@ -18,10 +18,9 @@ const csp = readFileSync('public/_headers', 'utf8')
 const browser = await chromium.launch();
 const problems = [];
 
-for (const theme of ['dark', 'light']) {
+for (const theme of ['dark']) { // dark only since the Blueprint Glass redesign
   for (const width of [1280, 360]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true });
-    await ctx.addInitScript(t => localStorage.setItem('pv-theme', JSON.stringify(t)), theme);
     const page = await ctx.newPage();
     const tag = `${theme}-${width}`;
 

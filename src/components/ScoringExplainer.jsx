@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RULES } from '../lib/reactor.js';
 
 // Content ported from render_scoring_panel() in app.py. Emphasis colors
 // adapted to the navy/mint palette (#F5A623 -> --mint, #00E676 -> --green).
@@ -35,7 +36,7 @@ export function ScoringExplainer() {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="scoring-explainer">
+    <section className="scoring-explainer card">
       <h2 className="disclosure-heading">
       <button
         type="button"
@@ -43,7 +44,7 @@ export function ScoringExplainer() {
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
       >
-        <span className="disclosure-mark">{open ? '−' : '+'}</span>
+        <span className="disclosure-mark" aria-hidden="true" />
         How scoring works
       </button>
       </h2>
@@ -56,6 +57,15 @@ export function ScoringExplainer() {
             real-world entropy. Character diversity rules are useful nudges, not a
             substitute for genuine unpredictability.
           </p>
+
+          <div className="weight-bar" role="img" aria-label="Points by category: length 10, uppercase 5, lowercase 5, numbers 5, symbols 5, not breached 20, crack resistance 50">
+            {RULES.map((r) => (
+              <span key={r.key} className={`wb-seg wb-${r.key}`} style={{ '--w': r.weight }}>
+                <b>{r.weight}</b>
+                <em>{r.label}</em>
+              </span>
+            ))}
+          </div>
 
           <h3>Point breakdown</h3>
           <table className="explainer-table">

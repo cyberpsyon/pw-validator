@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { Icon } from './ui/Icon.jsx';
+
+const ICONS = ['key', 'shield', 'phone', 'ruler2', 'mail', 'bell', 'refresh', 'atom'];
 
 // Verbatim from _SAFETY_TIPS in app.py. Emphasis colors adapted to the navy/mint
 // palette: #FF1744 -> --red, #00E676 -> --green, #F5A623 -> --mint.
@@ -28,13 +31,14 @@ const SAFETY_TIPS = [
    "Even if this tool rates your password as \"Excellent\" with a crack time of centuries, <span style='color:var(--red);font-weight:700'>no password is truly permanent</span>. Advances in technology, including <span style='color:var(--mint);font-weight:700'>quantum computing</span>, will make password cracking significantly faster in the future. <span style='color:var(--green);font-weight:700'>Combine strong passwords with MFA</span> and change a password only when you have reason to believe it has been compromised. Routine rotation tends to produce weaker, predictable passwords and is no longer recommended."],
 ];
 
-function Tip({ title, body }) {
+function Tip({ title, body, icon, index }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="tip">
+    <div className={`tip card${open ? ' is-open' : ''}`} style={{ '--i': index }} data-spotlight>
       <button type="button" className="tip-toggle" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        <span className="disclosure-mark">{open ? '−' : '+'}</span>
-        {title}
+        <span className="tip-icon"><Icon name={icon} size={18} /></span>
+        <span className="tip-title">{title}</span>
+        <span className="disclosure-mark" aria-hidden="true" />
       </button>
       {open && <p className="tip-body" dangerouslySetInnerHTML={{ __html: body }} />}
     </div>
@@ -45,7 +49,7 @@ export function SafetyTips() {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="safety-tips">
+    <section className="safety-tips card">
       <h2 className="disclosure-heading">
       <button
         type="button"
@@ -53,15 +57,15 @@ export function SafetyTips() {
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
       >
-        <span className="disclosure-mark">{open ? '−' : '+'}</span>
+        <span className="disclosure-mark" aria-hidden="true" />
         Safety tips
       </button>
       </h2>
 
       {open && (
         <div className="tips-list">
-          {SAFETY_TIPS.map(([title, body]) => (
-            <Tip key={title} title={title} body={body} />
+          {SAFETY_TIPS.map(([title, body], i) => (
+            <Tip key={title} title={title} body={body} icon={ICONS[i % ICONS.length]} index={i} />
           ))}
         </div>
       )}

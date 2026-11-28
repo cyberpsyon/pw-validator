@@ -13,7 +13,7 @@ describe('checkHIBP', () => {
       new Response(`AAAA:1\r\n${SUFFIX}:42\r\n`, { status: 200 }),
     );
     const r = await checkHIBP('password');
-    expect(r).toEqual({ count: 42 });
+    expect(r).toEqual({ count: 42, prefix: '5BAA6', rangeSize: 2 });
     const [url, opts] = fetchMock.mock.calls[0];
     expect(url).toBe('https://api.pwnedpasswords.com/range/5BAA6');
     expect(opts.headers['Add-Padding']).toBe('true');
@@ -21,6 +21,13 @@ describe('checkHIBP', () => {
     expect(opts.cache).toBe('no-store');
     expect(opts.credentials).toBe('omit');
     expect(opts.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('reports a miss with the prefix and how many suffixes came back', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response('AAAA:1\r\nBBBB:0\r\nCCCC:3\r\n', { status: 200 }),
+    );
+    expect(await checkHIBP('password')).toEqual({ count: 0, prefix: '5BAA6', rangeSize: 3 });
   });
 
   it('reports an error when the request exceeds the timeout', async () => {
