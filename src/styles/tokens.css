@@ -34,15 +34,15 @@
   --bg: #070c14;
   --surface: #0d1421;
   --surface-raised: #111827;
-  --panel: rgba(16, 24, 38, 0.72);
+  --panel: rgba(16, 24, 38, 0.9);
   --border: rgba(226, 232, 240, 0.09);
   --border-strong: rgba(226, 232, 240, 0.16);
   --hairline: #4a5568; /* decorative separators only, never text */
 
   /* text */
   --text: #e2e8f0;
-  --text-muted: #8892a4;
-  --text-dim: #7d889b; /* 5.5:1 on --bg */
+  --text-muted: #b1bbcb; /* brighter than CertRx: text sits over the live lattice */
+  --text-dim: #9ba6b8;
 
   /* meaning */
   --accent: #25c2a0; /* CyberPsyon brand green: primary actions, progress, Review next */

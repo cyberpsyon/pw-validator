@@ -229,3 +229,24 @@ a { color: var(--accent); }
   .container { padding: 28px 14px 64px; gap: 30px; }
   .app-tagline { font-size: 15.5px; }
 }
+
+/* Text that sits directly on the hardening lattice (no card behind it) gets
+   a soft dark halo so it reads cleanly without dimming the effect. */
+.hero,
+.empty-copy,
+.learn > .eyebrow,
+.deep-divider,
+.share-card > .panel-head,
+.app-footer {
+  text-shadow: 0 0 18px rgba(7, 12, 20, 0.95), 0 0 6px rgba(7, 12, 20, 0.9), 0 1px 2px rgba(7, 12, 20, 0.9);
+}
+.app-tagline { color: #c3ccda; }
+.bracket-tags span,
+.deep-divider span,
+.example-chip { background: rgba(13, 20, 33, 0.92); }
+/* Gradient-clipped headline text: a text-shadow would paint over the
+   gradient, so it gets a drop-shadow filter instead. */
+.hero .app-title .kw.hl > span {
+  text-shadow: none;
+  filter: drop-shadow(0 0 14px rgba(7, 12, 20, 0.95));
+}

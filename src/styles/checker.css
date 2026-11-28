@@ -347,7 +347,7 @@
   border: 1px solid var(--border-strong);
   background:
     radial-gradient(300px circle at var(--mx, -999px) var(--my, -999px), rgba(37, 194, 160, 0.08), transparent 60%),
-    linear-gradient(180deg, rgba(20, 30, 46, 0.78), rgba(11, 18, 32, 0.82));
+    linear-gradient(180deg, rgba(20, 30, 46, 0.94), rgba(11, 18, 32, 0.96));
   overflow: hidden;
   animation: fade-up 0.6s var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 80ms);
@@ -546,8 +546,8 @@
   padding: 14px;
   border-radius: 16px;
   border: 1px dashed rgba(226, 232, 240, 0.14);
-  background: rgba(7, 12, 20, 0.5);
-  opacity: 0.45;
+  background: rgba(7, 12, 20, 0.85);
+  opacity: 0.55;
   transition: opacity 0.5s, border-color 0.5s, background 0.5s;
 }
 .bs-steps li.is-on {

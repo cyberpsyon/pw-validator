@@ -78,7 +78,7 @@
   padding: 10px 12px;
   border-radius: 14px;
   border: 1px solid var(--border);
-  background: rgba(7, 12, 20, 0.45);
+  background: rgba(7, 12, 20, 0.8);
   animation: fade-up 0.45s var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 45ms);
 }
